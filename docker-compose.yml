@@ -1,0 +1,40 @@
+services:
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: express_backend
+    restart: always
+    ports:
+      - "${PORT_BACKEND}:${PORT_BACKEND}"
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      - postgres_db
+
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    restart: always
+    # ¡Asegúrate de tener esta sección exacta de puertos!
+    ports:
+      - "${PORT_FRONTEND}:${PORT_FRONTEND}"
+    environment:
+      - REACT_APP_API_URL=${REACT_APP_API_URL}
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
